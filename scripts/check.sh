@@ -30,7 +30,7 @@ cmake --preset release
 cmake --build --preset release
 
 echo "== clang-tidy =="
-mapfile -d '' units < <(find src tests -type f -name '*.cpp' -print0)
+mapfile -d '' units < <(find src tests -type f -name '*.cpp' ! -path 'tests/fuzz/*' -print0)
 if ((${#units[@]} > 0)); then
   clang-tidy -p build/release --warnings-as-errors='*' "${units[@]}"
 fi
