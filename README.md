@@ -34,6 +34,31 @@ cmake --build --preset release --target format
 ln -sfn ../../scripts/check.sh .git/hooks/pre-commit
 ```
 
+Install from a release build (after `cmake --build --preset release`):
+
+```bash
+sudo cmake --install build/release
+osweb --root /usr/local/share/osweb/www
+```
+
+## Download
+
+Prebuilt Linux x86_64 tarballs are on [GitHub Releases](https://github.com/hmza-hb/http-server/releases). Each archive installs under `usr/local/` (`bin/osweb`, `share/osweb/www/`).
+
+```bash
+mkdir osweb-dist && tar xzf osweb-v0.1.0-linux-amd64.tar.gz -C osweb-dist
+./osweb-dist/usr/local/bin/osweb --root "$(pwd)/osweb-dist/usr/local/share/osweb/www"
+```
+
+To install system-wide from the tarball:
+
+```bash
+sudo tar xzf osweb-v0.1.0-linux-amd64.tar.gz -C /
+osweb --root /usr/local/share/osweb/www
+```
+
+Replace the version in the filename with the release you downloaded. Check the build with `osweb --version`.
+
 ## Run
 
 Defaults: bind `127.0.0.1`, port `8080`, document root `www`, mode `pool`.
