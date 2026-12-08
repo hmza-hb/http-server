@@ -50,6 +50,12 @@ curl -sS -D- http://127.0.0.1:8080/index.html -o /dev/null
 
 The status line should report `200` for a file that exists under `www/`. Binding to a non-loopback address requires `--allow-public`.
 
+One-shot smoke (build if needed, start `pool`, GET `/index.html`, shutdown):
+
+```bash
+scripts/demo.sh
+```
+
 Full flag list:
 
 ```bash
