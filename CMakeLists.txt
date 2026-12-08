@@ -90,6 +90,18 @@ else()
   message(STATUS "Python3 not found; integration tests are skipped")
 endif()
 
+option(OSWEB_FUZZ "Build libFuzzer harness (Clang only)" OFF)
+if(OSWEB_FUZZ)
+  if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    message(FATAL_ERROR "OSWEB_FUZZ requires Clang")
+  endif()
+  add_executable(fuzz_parser tests/fuzz/fuzz_parser.cpp)
+  target_link_libraries(fuzz_parser PRIVATE osweb_core)
+  target_compile_options(fuzz_parser PRIVATE -fsanitize=fuzzer,address,undefined)
+  target_link_options(fuzz_parser PRIVATE -fsanitize=fuzzer,address,undefined)
+  osweb_warnings(fuzz_parser)
+endif()
+
 find_program(OSWEB_CLANG_FORMAT clang-format)
 if(OSWEB_CLANG_FORMAT)
   file(GLOB_RECURSE OSWEB_FORMAT_SOURCES CONFIGURE_DEPENDS

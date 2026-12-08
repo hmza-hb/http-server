@@ -41,4 +41,6 @@ using ParseResult = Result<Request, ParseError>;
 
 ParseResult parse_request(const std::string& raw);
 
+bool percent_decode_path(std::string* path);
+
 }  // namespace osweb
