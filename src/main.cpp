@@ -1,6 +1,7 @@
 #include <pthread.h>
 
 #include <csignal>
+#include <iostream>
 
 #include "common/clock.hpp"
 #include "config.hpp"
@@ -19,6 +20,8 @@ int run_osweb(int argc, char** argv) {
         return 2;
     }
     const Config& config = parsed.value();
+    std::cerr << "listening http://" << config.bind_address() << ':' << config.port()
+              << "  root=" << config.root() << '\n';
     sigset_t mask;
     sigemptyset(&mask);
     sigaddset(&mask, SIGINT);
