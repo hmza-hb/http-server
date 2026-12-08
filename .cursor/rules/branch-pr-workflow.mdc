@@ -1,0 +1,27 @@
+---
+description: Require dev branch, commits, and PR for all codebase changes
+alwaysApply: true
+---
+
+# Branch, commit, and PR workflow
+
+For any change to this repository (features, fixes, config, docs):
+
+1. **Branch** — Create a focused development branch from the default base (e.g. `main`). Use a clear name: `feat/…`, `fix/…`, `chore/…`.
+
+2. **Commits** — Commit all related work with clean history:
+   - One logical change per commit when practical; avoid dumping unrelated edits together.
+   - Messages in repo style: concise, explain *why* / intent in 1–2 sentences.
+   - Never commit secrets (`.env`, credentials).
+
+3. **Pull request** — After commits, open a PR with:
+   - Title that states the outcome in plain language.
+   - Body: **Summary** (what and why), **Test plan** (how to verify).
+
+4. **GitHub CLI** — Use `gh pr create` per project conventions. If `gh` cannot run (auth, network, permissions), give the user copy-paste bash: branch push (`git push -u origin HEAD`) and full `gh pr create` with title and body in a heredoc.
+
+Do not leave uncommitted codebase changes on the default branch when the user asked for work to be delivered.
+
+</think>
+<｜tool▁calls▁begin｜><｜tool▁call▁begin｜>
+Shell
