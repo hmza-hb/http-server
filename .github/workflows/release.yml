@@ -1,0 +1,33 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  linux-amd64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++
+      - name: Build
+        run: |
+          cmake --preset release
+          cmake --build --preset release
+          ctest --test-dir build/release --output-on-failure
+      - name: Package
+        run: |
+          DESTDIR="${{ github.workspace }}/staging" cmake --install build/release
+          tar -C staging -czf "osweb-${{ github.ref_name }}-linux-amd64.tar.gz" .
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: osweb-${{ github.ref_name }}-linux-amd64.tar.gz
+          generate_release_notes: true

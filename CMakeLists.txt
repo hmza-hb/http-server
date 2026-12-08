@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.20)
-project(osweb LANGUAGES CXX)
+project(osweb VERSION 0.1.0 LANGUAGES CXX)
+
+include(GNUInstallDirs)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,11 +51,15 @@ add_library(osweb_core
 )
 target_include_directories(osweb_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(osweb_core PUBLIC pthread)
+target_compile_definitions(osweb_core PRIVATE OSWEB_VERSION="${PROJECT_VERSION}")
 osweb_warnings(osweb_core)
 
 add_executable(osweb src/main.cpp)
 target_link_libraries(osweb PRIVATE osweb_core)
 osweb_warnings(osweb)
+
+install(TARGETS osweb RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(DIRECTORY www/ DESTINATION "${CMAKE_INSTALL_DATADIR}/osweb/www")
 
 add_executable(osweb_tests
   tests/unit/test_main.cpp

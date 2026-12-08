@@ -19,7 +19,8 @@ void print_usage() {
               << "  --cache-mb N       Total cache budget in MiB (0 disables)\n"
               << "  --cache-max-file-kb N  Max file size to cache\n"
               << "  --cache-ttl N      Cache entry TTL in seconds\n"
-              << "  --help             Show help\n";
+              << "  --help             Show help\n"
+              << "  --version          Print version and exit\n";
 }
 
 bool parse_mode(const std::string& text, ServerMode* out) {
@@ -131,6 +132,10 @@ Result<Config, ConfigError> Config::parse(int argc, char** argv) {
         const std::string arg = argv[i];
         if (arg == "--help") {
             print_usage();
+            return Result<Config, ConfigError>::failure(ConfigError::kUsage);
+        }
+        if (arg == "--version") {
+            std::cerr << "osweb " OSWEB_VERSION "\n";
             return Result<Config, ConfigError>::failure(ConfigError::kUsage);
         }
         if (!cfg.apply_cli_flag(arg, argc, argv, &i)) {
