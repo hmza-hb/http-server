@@ -2,7 +2,15 @@
 Checks: >
   -readability-magic-numbers,
   -readability-function-cognitive-complexity,
-  -clang-diagnostic-c2y-extensions
+  -readability-function-size,
+  -modernize-concat-nested-namespaces,
+  -readability-identifier-naming.EnumConstantCase,
+  -readability-identifier-naming.ScopedEnumConstantCase,
+  -readability-identifier-naming.ScopedEnumConstantPrefix,
+  -clang-diagnostic-c2y-extensions,
+  -performance-enum-size,
+  -modernize-avoid-c-arrays,
+  -modernize-use-auto
 InheritParentConfig: true
 ExtraArgs:
   - -Wno-c2y-extensions
