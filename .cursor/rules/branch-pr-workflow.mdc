@@ -14,7 +14,9 @@ For any change to this repository (features, fixes, config, docs):
    - Messages in repo style: concise, explain *why* / intent in 1–2 sentences.
    - Never commit secrets (`.env`, credentials).
 
-3. **Pull request** — After commits, open a PR with:
+3. **Pull request** — One small, reviewable chunk per PR:
+   - Target **under ~400 lines** changed (additions + deletions). If larger, split into stacked branches/PRs.
+   - One topic per PR (e.g. “fuzz harness”, not “entire server”).
    - Title that states the outcome in plain language.
    - Body: **Summary** (what and why), **Test plan** (how to verify).
 
