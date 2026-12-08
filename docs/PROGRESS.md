@@ -24,11 +24,12 @@ cmake --build build/release && ctest --test-dir build/release --output-on-failur
 - Helper scripts: `scripts/traversal.py`, `scripts/slowloris.py` (loopback-only).
 - libFuzzer harness (`OSWEB_FUZZ=ON`) and CI `fuzz` job.
 - Parser unit tests: incomplete bodies, methods, encoding, header edge cases.
+- Phase 5 gates: `scripts/stress.sh`, `scripts/fdleak_valgrind.sh`.
+- Phase 6 harness: `scripts/bench/run_throughput.sh`, `scripts/bench/plot_throughput.py` (see `docs/BENCHMARKS.md`).
 
 ## Open / gaps
 
 - `epoll` mode not implemented (stub).
 - Staged mode uses placeholder job sizes (no request-size scheduling yet).
-- Phase 5 stress / Valgrind fd-leak scripts (PR #9 if not merged).
-- Phase 6 throughput bench + chart (`scripts/bench/`; see `docs/BENCHMARKS.md`).
+- Checked-in CSV/chart rows under `docs/results/` after you run the bench locally.
 - Phase 7: `demo.sh`, README refresh, install/release packaging.
