@@ -27,7 +27,8 @@ cmake --build build/release && ctest --test-dir build/release --output-on-failur
 
 - `epoll` mode not implemented (stub).
 - Staged mode uses placeholder job sizes (no request-size scheduling yet).
-- libFuzzer: harness added (`OSWEB_FUZZ=ON`, Clang); CI fuzz job still open (PR #6).
+- libFuzzer harness (`OSWEB_FUZZ=ON`) and CI `fuzz` job.
 - Parser unit tests cover incomplete bodies, methods, encoding, and header edge cases.
-- Valgrind fd-leak gate remain phase 5.
+- `scripts/stress.sh` and `scripts/fdleak_valgrind.sh` (phase 5 gates; run locally / optional CI).
+- Benchmark charts and `demo.sh` remain phase 6–7.
 - Benchmark charts and full demo docs remain later phases.
