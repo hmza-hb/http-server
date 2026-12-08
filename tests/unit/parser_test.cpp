@@ -110,6 +110,13 @@ TEST_CASE("parse last header line without trailing CRLF in block") {
     CHECK(parsed.value().headers.at("x-trace") == "1");
 }
 
+TEST_CASE("parse accepts Accept-Encoding spaces from browsers") {
+    const osweb::ParseResult parsed =
+        osweb::parse_request(minimal_get("/app.js", "Accept-Encoding: gzip, deflate, br\r\n"));
+    REQUIRE(parsed.ok());
+    CHECK(parsed.value().headers.at("accept-encoding") == "gzip, deflate, br");
+}
+
 TEST_CASE("parse rejects URI longer than limit") {
     std::string path = "/";
     path.append(osweb::kMaxUriBytes, 'a');

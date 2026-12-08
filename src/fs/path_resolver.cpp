@@ -102,6 +102,9 @@ OpenResult PathResolver::open_path(const std::string& request_path) const {
     if (!rel.empty() && rel.front() == '/') {
         rel.erase(rel.begin());
     }
+    if (rel.empty()) {
+        rel = "index.html";
+    }
     const int file_raw =
         openat(root_fd_.get(), rel.empty() ? "." : rel.c_str(), O_RDONLY | O_CLOEXEC);
     if (file_raw == kSyscallError) {
