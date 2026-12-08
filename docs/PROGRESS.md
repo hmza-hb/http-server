@@ -8,7 +8,7 @@ Gate on a machine with `.tools-venv` CMake/Ninja (8 December 2026):
 
 ```text
 cmake --build build/release && ctest --test-dir build/release --output-on-failure
-23 unit cases + integration_http (when Python3 is available)
+35 unit cases + integration_http (when Python3 is available)
 ```
 
 `scripts/check.sh` (format, layers, release build, clang-tidy, unit tests) should pass when toolchain is installed.
@@ -22,13 +22,14 @@ cmake --build build/release && ctest --test-dir build/release --output-on-failur
 - Cache: `--cache-mb`, `--cache-max-file-kb`, `--cache-ttl` wired in `serve_connection`.
 - Loopback-only bind default; non-loopback requires `--allow-public`.
 - Helper scripts: `scripts/traversal.py`, `scripts/slowloris.py` (loopback-only).
+- libFuzzer harness (`OSWEB_FUZZ=ON`) and CI `fuzz` job.
+- Parser unit tests: incomplete bodies, methods, encoding, header edge cases.
+- Phase 5 gates: `scripts/stress.sh`, `scripts/fdleak_valgrind.sh`.
+- Phase 6 harness: `scripts/bench/run_throughput.sh`, `scripts/bench/plot_throughput.py` (see `docs/BENCHMARKS.md`).
 
 ## Open / gaps
 
 - `epoll` mode not implemented (stub).
 - Staged mode uses placeholder job sizes (no request-size scheduling yet).
-- libFuzzer harness (`OSWEB_FUZZ=ON`) and CI `fuzz` job.
-- Parser unit tests cover incomplete bodies, methods, encoding, and header edge cases.
-- `scripts/stress.sh` and `scripts/fdleak_valgrind.sh` (phase 5 gates; run locally / optional CI).
-- Benchmark charts and `demo.sh` remain phase 6–7.
-- Benchmark charts and full demo docs remain later phases.
+- Checked-in CSV/chart rows under `docs/results/` after you run the bench locally.
+- Phase 7: `demo.sh`, README refresh, install/release packaging.
