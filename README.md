@@ -1,13 +1,15 @@
 # osweb
 
-`osweb` is an HTTP/1.1 static file server for a university operating-systems course. It is written in C++17 and talks to the kernel through POSIX sockets. Phase 0 is the scaffold: the build, `Fd`, `Result`, `Clock`, and the sample web root. It does not serve HTTP yet.
+`osweb` is an HTTP/1.1 static file server for CSOS-329. It is implemented in C++17 on Linux using POSIX sockets and pthreads. There is no networking library and no web framework.
+
+The binary serves files from a document root, parses a small subset of HTTP/1.1, and maps operating-system topics to concrete modules. The map lives in `docs/DESIGN.md`. The build specification is `PROMPT.md`.
 
 ## Build
 
-Install the tools (Arch Linux):
+Dependencies on Arch Linux:
 
 ```bash
-sudo pacman -S --needed cmake ninja gcc clang
+sudo pacman -S --needed cmake ninja gcc clang python3
 ```
 
 Configure, build, and test the release preset:
@@ -18,30 +20,93 @@ cmake --build --preset release
 ctest --test-dir build/release --output-on-failure
 ```
 
-Other presets: `asan`, `tsan`, `debug-valgrind`. Address and thread sanitizers are separate presets and are never combined.
+Other CMake presets: `asan`, `tsan`, `debug-valgrind`. Address and thread sanitizers use separate presets and are never combined. `release` uses `-O3`. `debug-valgrind` uses `-O0 -g` with no sanitizer.
 
-Format the sources with the `format` target:
+Format sources:
 
 ```bash
 cmake --build --preset release --target format
 ```
 
-`scripts/check.sh` runs the formatter check, the layer check, clang-tidy, the release build, and the unit tests. Install it as the pre-commit hook:
+`scripts/check.sh` runs the format check, layer check, release build, clang-tidy, and unit tests. Optional pre-commit hook:
 
 ```bash
 ln -sfn ../../scripts/check.sh .git/hooks/pre-commit
 ```
 
-The binary from this phase starts and exits 0. Serving files begins in phase 1.
+## Run
+
+Defaults: bind `127.0.0.1`, port `8080`, document root `www`, mode `pool`.
+
+```bash
+./build/release/osweb --root www
+```
+
+Check the server:
+
+```bash
+curl -sS -D- http://127.0.0.1:8080/index.html -o /dev/null
+```
+
+The status line should report `200` for a file that exists under `www/`. Binding to a non-loopback address requires `--allow-public`.
+
+Full flag list:
+
+```bash
+./build/release/osweb --help
+```
+
+## Modes
+
+| Mode | Behavior |
+| --- | --- |
+| `single` | Accept and serve on one thread. |
+| `thread` | One thread per accepted connection. |
+| `pool` | Listener thread; fixed worker pool behind a bounded queue. Default. |
+| `staged` | Pool with a simplified staging policy (see `docs/PROGRESS.md`). |
+| `epoll` | Not implemented; startup reports an error. |
+
+In `pool` mode, a full work queue or max connection count yields HTTP 503. Workers use `sendfile` for large responses when possible. Small files may be served from a sharded LRU cache controlled by `--cache-mb`, `--cache-max-file-kb`, and `--cache-ttl`.
+
+## Verification
+
+| Command | Purpose |
+| --- | --- |
+| `ctest --test-dir build/release` | Unit and integration tests. |
+| `scripts/stress.sh` | Short loopback load on `pool` mode. |
+| `scripts/fdleak_valgrind.sh build/debug-valgrind/osweb` | Valgrind fd and leak check at shutdown (requires Valgrind). |
+| `cmake -DOSWEB_FUZZ=ON -DCMAKE_CXX_COMPILER=clang++ -B build/fuzz -G Ninja && cmake --build build/fuzz --target fuzz_parser` | libFuzzer harness (Clang only). |
+| `scripts/bench/run_throughput.sh` | Throughput measurement with `wrk` (see `docs/BENCHMARKS.md`). |
+
+CI runs release, asan, and tsan builds, `check.sh`, and the fuzz job on pull requests.
 
 ## Layout
 
-`osweb` is the executable. `osweb_core` is the library. Unit tests live in `tests/unit` and use doctest.
+| Artifact | Role |
+| --- | --- |
+| `osweb` | Executable (`src/main.cpp`). |
+| `osweb_core` | Static library: net, http, fs, cache, core, log, platform. |
+| `tests/unit` | doctest unit tests. |
+| `tests/integration` | Python smoke test against a live server. |
+| `www/` | Sample document root. |
 
-## Limitations
+`scripts/check_layers.sh` enforces include direction between layers.
 
-- No TLS. The server is for learning, not for exposure to the Internet.
-- HTTP serving is not implemented in this phase.
-- The finished server will be an HTTP/1.1 subset: no ranges, no request bodies, and no chunked encoding.
-- Linux (and WSL2) only.
+## Limits
+
+- No TLS. The process is intended for local development and course evaluation, not direct Internet exposure.
+- HTTP/1.1 subset: GET and HEAD; no request bodies, no ranges, no chunked request encoding.
+- Path confinement under `--root`; traversal probes belong in `scripts/traversal.py` (loopback only).
+- Linux and WSL2 only. Platform-specific calls are under `src/platform/`.
 - Not security-audited.
+
+## Documentation
+
+| File | Contents |
+| --- | --- |
+| [`PROMPT.md`](PROMPT.md) | Course specification and phases. |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | OS topic to file and function map. |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Design choices and alternatives. |
+| [`docs/TESTING.md`](docs/TESTING.md) | Test and gate commands. |
+| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Throughput methodology; numbers in `docs/results/`. |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Implementation status and open gaps. |
