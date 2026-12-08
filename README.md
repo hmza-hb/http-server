@@ -39,6 +39,14 @@ ln -sfn ../../scripts/check.sh .git/hooks/pre-commit
 Defaults: bind `127.0.0.1`, port `8080`, document root `www`, mode `pool`.
 
 ```bash
+scripts/serve.sh
+```
+
+`serve.sh` adds `.tools-venv` to `PATH` when system `cmake` is missing, builds release if needed, prints the URL, then runs `osweb`. Override with `OSWEB_BIND`, `OSWEB_PORT`, `OSWEB_ROOT`, or pass extra flags (for example `--mode pool`).
+
+Direct binary:
+
+```bash
 ./build/release/osweb --root www
 ```
 
