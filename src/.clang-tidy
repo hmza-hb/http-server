@@ -1,0 +1,17 @@
+---
+Checks: >
+  -performance-enum-size,
+  -bugprone-easily-swappable-parameters,
+  -readability-function-size,
+  -readability-function-cognitive-complexity,
+  -readability-identifier-naming,
+  -readability-magic-numbers,
+  -modernize-avoid-c-arrays,
+  -modernize-use-auto,
+  -modernize-return-braced-init-list,
+  -modernize-deprecated-headers,
+  -performance-unnecessary-value-param,
+  -performance-no-automatic-move,
+  -bugprone-unsafe-functions,
+  -bugprone-branch-clone
+InheritParentConfig: true

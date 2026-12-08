@@ -10,7 +10,6 @@ set(DOCTEST_WITH_TESTS OFF CACHE BOOL "" FORCE)
 set(DOCTEST_WITH_MAIN_IN_STATIC_LIB OFF CACHE BOOL "" FORCE)
 set(DOCTEST_NO_INSTALL ON CACHE BOOL "" FORCE)
 
-# doctest v2.4.11 declares a CMake minimum that CMake 4 no longer accepts.
 set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 
 include(FetchContent)
@@ -28,8 +27,28 @@ endfunction()
 add_library(osweb_core
   src/common/fd.cpp
   src/common/clock.cpp
+  src/config.cpp
+  src/http/mime.cpp
+  src/http/date.cpp
+  src/http/parser.cpp
+  src/http/response.cpp
+  src/platform/socket_ops.cpp
+  src/platform/sendfile_ops.cpp
+  src/platform/eventfd_ops.cpp
+  src/net/listener.cpp
+  src/net/connection_io.cpp
+  src/fs/path_resolver.cpp
+  src/cache/lru_cache.cpp
+  src/core/sem_queue.cpp
+  src/core/scheduler_policy.cpp
+  src/core/shutdown.cpp
+  src/core/thread_pool.cpp
+  src/core/serve_connection.cpp
+  src/core/server_modes.cpp
+  src/log/async_logger.cpp
 )
 target_include_directories(osweb_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
+target_link_libraries(osweb_core PUBLIC pthread)
 osweb_warnings(osweb_core)
 
 add_executable(osweb src/main.cpp)
@@ -42,16 +61,32 @@ add_executable(osweb_tests
   tests/unit/fd_test.cpp
   tests/unit/result_test.cpp
   tests/unit/clock_test.cpp
+  tests/unit/parser_test.cpp
+  tests/unit/mime_test.cpp
+  tests/unit/path_resolver_test.cpp
+  tests/unit/scheduler_test.cpp
+  tests/unit/bounded_queue_test.cpp
 )
 target_link_libraries(osweb_tests PRIVATE osweb_core)
+target_include_directories(osweb_tests PRIVATE "${CMAKE_SOURCE_DIR}/tests/unit")
 target_include_directories(osweb_tests SYSTEM PRIVATE "${doctest_SOURCE_DIR}")
 osweb_warnings(osweb_tests)
 
 enable_testing()
-add_test(NAME unit COMMAND osweb_tests)
+add_test(NAME unit COMMAND osweb_tests WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 
 find_package(Python3 COMPONENTS Interpreter QUIET)
-if(NOT Python3_FOUND)
+if(Python3_FOUND)
+  add_test(
+    NAME integration_http
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/integration/test_http.py"
+            "$<TARGET_FILE:osweb>" "${CMAKE_SOURCE_DIR}/www"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  )
+  set_tests_properties(integration_http PROPERTIES
+    ENVIRONMENT "OSWEB_PORT=18080"
+  )
+else()
   message(STATUS "Python3 not found; integration tests are skipped")
 endif()
 
