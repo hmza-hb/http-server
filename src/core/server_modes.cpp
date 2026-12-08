@@ -31,7 +31,10 @@ void drain_wake_fd(int wake_fd) {
     poll(&pfd, 1, 0);
     std::uint64_t value = 0;
     if (wake_fd >= 0) {
-        read(wake_fd, &value, sizeof(value));
+        const ssize_t nbytes = read(wake_fd, &value, sizeof(value));
+        if (nbytes < 0) {
+            return;
+        }
     }
 }
 
