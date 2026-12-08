@@ -1,34 +1,31 @@
 # Progress
 
-## Phase 0
+## Current snapshot (feat/complete-osweb)
 
-Scaffold, `Fd`, `Result`, and `Clock`. The server binary builds and exits 0. It does not serve HTTP yet.
+HTTP/1.1 static serving, thread pool with non-blocking queue handoff (503 on overload), path confinement, sharded LRU cache for small files, async logging, signal shutdown, and CLI aligned to course flags (`--bind`, `--root`, `--mode`, `--queue`, `--allow-public`, cache sizing).
 
-Gate run on this machine (8 December 2026), with `cmake` and `ninja` taken from a gitignored `.tools-venv` because those packages are not installed system-wide:
+Gate on a machine with `.tools-venv` CMake/Ninja (8 December 2026):
 
 ```text
-./build/release/osweb_tests
-doctest 2.4.11: test cases: 16 passed, assertions: 42 passed, status SUCCESS
-
-ctest --test-dir build/release
-ctest --test-dir build/asan
-ctest --test-dir build/tsan
-ctest --test-dir build/debug-valgrind
-each reported: 100% tests passed out of 1
-
-scripts/check.sh
-format, layers, release build, clang-tidy, and ctest passed
+cmake --build build/release && ctest --test-dir build/release --output-on-failure
+23 unit cases + integration_http (when Python3 is available)
 ```
 
-`./build/release/osweb` exits 0. AddressSanitizer and ThreadSanitizer runs reported no findings. `debug-valgrind` compiled; Valgrind itself was not run. That load run is a later phase.
+`scripts/check.sh` (format, layers, release build, clang-tidy, unit tests) should pass when toolchain is installed.
 
-## Deviations
+## Done
 
-- `tests/.clang-tidy` also disables cognitive-complexity and the Clang C2y `__COUNTER__` diagnostic. doctest's macros trip both. See `docs/DECISIONS.md`.
-- The libFuzzer CI job is not in the workflow yet. The harness is phase 5.
-- CMake 4 prints a deprecation warning from doctest's own `CMakeLists.txt`. The configure still succeeds.
+- Phase 0 scaffold: `Fd`, `Result`, `Clock`, presets, CI hooks.
+- HTTP parse/serve, `sendfile`, conditional 304, keep-alive subset.
+- Modes: `single`, `thread`, `pool`, `staged`; `epoll` returns setup error.
+- Pool: `try_push`, max-connection atomics, 503 when queue or connection cap is hit.
+- Cache: `--cache-mb`, `--cache-max-file-kb`, `--cache-ttl` wired in `serve_connection`.
+- Loopback-only bind default; non-loopback requires `--allow-public`.
+- Helper scripts: `scripts/traversal.py`, `scripts/slowloris.py` (loopback-only).
 
-## Open
+## Open / gaps
 
-- HTTP serving, threads, the cache, logging, and shutdown are later phases.
-- Install `cmake` and `ninja` on the system (`sudo pacman -S --needed cmake ninja gcc clang`) so the pre-commit hook works without the local toolchain.
+- `epoll` mode not implemented (stub).
+- Staged mode uses placeholder job sizes (no request-size scheduling yet).
+- libFuzzer harness and Valgrind fd-leak gate remain phase 5.
+- Benchmark charts and full demo docs remain later phases.
