@@ -1,0 +1,14 @@
+/build/
+/.tools-venv/
+__pycache__/
+*.pyc
+.cache/
+compile_commands.json
+CMakeUserPresets.json
+bench/assets/
+.vscode/
+.idea/
+*.o
+*.a
+*.so
+*.out
