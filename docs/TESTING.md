@@ -35,6 +35,12 @@ scripts/fdleak_valgrind.sh build/debug-valgrind/osweb
 
 `stress.sh` uses `wrk` when installed; otherwise it falls back to a threaded Python client.
 
+End-to-end demo (build if needed, loopback GET, shutdown):
+
+```bash
+scripts/demo.sh
+```
+
 Gate check:
 
 ```bash

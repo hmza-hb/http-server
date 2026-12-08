@@ -32,4 +32,4 @@ cmake --build build/release && ctest --test-dir build/release --output-on-failur
 - `epoll` mode not implemented (stub).
 - Staged mode uses placeholder job sizes (no request-size scheduling yet).
 - Checked-in CSV/chart rows under `docs/results/` after you run the bench locally.
-- Phase 7: `demo.sh`, install/release packaging (README updated).
+- Phase 7: install/release packaging (`demo.sh` and README done).
