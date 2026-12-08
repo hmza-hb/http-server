@@ -15,8 +15,8 @@ bool is_token_char(char ch) {
            ch == '.' || ch == '^' || ch == '_' || ch == '`' || ch == '|' || ch == '~';
 }
 
-bool is_visible_text(char ch) {
-    return ch >= 0x21 && ch <= 0x7E;
+bool is_field_value_char(char ch) {
+    return ch == '\t' || (ch >= 0x20 && ch <= 0x7E);
 }
 
 std::string trim_ows(std::string value) {
@@ -143,7 +143,7 @@ bool parse_header_line(const std::string& line, std::string* key, std::string* v
         }
     }
     for (char ch : *value) {
-        if (!is_visible_text(ch) && ch != '\t') {
+        if (!is_field_value_char(ch)) {
             return false;
         }
     }
