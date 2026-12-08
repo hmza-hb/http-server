@@ -19,12 +19,21 @@ cmake --preset tsan && cmake --build --preset tsan
 ctest --test-dir build/tsan --output-on-failure
 ```
 
-Valgrind preset (compile only in this phase; the load run is later):
+Valgrind preset:
 
 ```bash
 cmake --preset debug-valgrind
 cmake --build --preset debug-valgrind
 ```
+
+Phase 5 load and fd-leak gates (loopback only; needs `curl`, `valgrind` for the fd gate):
+
+```bash
+scripts/stress.sh build/release/osweb
+scripts/fdleak_valgrind.sh build/debug-valgrind/osweb
+```
+
+`stress.sh` uses `wrk` when installed; otherwise it falls back to a threaded Python client.
 
 Gate check:
 
