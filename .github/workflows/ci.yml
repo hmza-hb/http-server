@@ -42,3 +42,19 @@ jobs:
           sudo apt-get install -y cmake ninja-build g++ clang clang-format clang-tidy python3
       - name: check.sh
         run: scripts/check.sh
+
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang
+      - name: Build fuzz_parser
+        run: |
+          cmake -DOSWEB_FUZZ=ON -DCMAKE_CXX_COMPILER=clang++ \
+            -B build/fuzz -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build/fuzz --target fuzz_parser
+      - name: Run libFuzzer (seed corpus)
+        run: ./build/fuzz/fuzz_parser tests/fuzz/corpus -runs=10000 -max_total_time=30
